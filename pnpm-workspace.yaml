@@ -1,0 +1,4 @@
+# Scripts de instalación denegados: telemetría y postinstall innecesarios.
+allowBuilds:
+  '@scarf/scarf': false
+  vue-demi: false

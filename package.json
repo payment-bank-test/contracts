@@ -1,0 +1,37 @@
+{
+  "name": "store-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint:openapi": "spectral lint openapi/openapi.yaml --ruleset .spectral.yaml --fail-severity=warn",
+    "check:errors": "node scripts/check-error-catalog.mjs",
+    "lint": "pnpm lint:openapi && pnpm check:errors",
+    "bundle": "redocly bundle openapi/openapi.yaml -o dist/openapi.json",
+    "types": "openapi-typescript dist/openapi.json -o dist/openapi.d.ts",
+    "docs:build": "node scripts/build-docs.mjs",
+    "build": "pnpm bundle && pnpm types && pnpm docs:build",
+    "mock": "prism mock dist/openapi.json -p 4010 -h 127.0.0.1",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm build",
+    "security": "sh scripts/security.sh",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@redocly/cli": "^2.0.0",
+    "@scalar/api-reference": "^1.0.0",
+    "@stoplight/prism-cli": "^5.0.0",
+    "@stoplight/spectral-cli": "^6.0.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^17.6.0",
+    "openapi-typescript": "^7.0.0",
+    "prettier": "^3.0.0"
+  }
+}
