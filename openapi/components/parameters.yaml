@@ -2,8 +2,14 @@ IdempotencyKey:
   name: Idempotency-Key
   in: header
   required: true
-  description: Clave única por intención. Repetirla con el mismo cuerpo devuelve el mismo resultado.
-  schema: { type: string, minLength: 8, maxLength: 100, pattern: '^[A-Za-z0-9_-]+$' }
+  description: >-
+    UUID v4 aleatorio por intención. Es un secreto, porque permite recuperar la respuesta: no se registra ni va en la
+    URL. Repetirlo con el mismo cuerpo devuelve el mismo resultado durante 24 horas; con otro cuerpo responde 409.
+  schema:
+    type: string
+    format: uuid
+    pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    example: 5f0c6c3e-9a1b-4d2e-8f47-2b6a1c9d0e35
 ProductId:
   name: product_id
   in: path
