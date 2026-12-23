@@ -1,15 +1,48 @@
 # contracts
 
-Contrato OpenAPI, catálogo de errores y colección Postman.
+Contrato HTTP de la tienda, escrito **antes** que el código. La API y la web se construyen contra estos archivos: un
+cambio de la API empieza aquí.
 
-En construcción. El avance se sigue en los [issues](https://github.com/payment-bank-test/contracts/issues) y sus pull requests.
+| Qué                               | Dónde                                |
+| --------------------------------- | ------------------------------------ |
+| Especificación OpenAPI 3.0.3      | [`openapi/`](openapi)                |
+| Catálogo de errores               | [`docs/errores.md`](docs/errores.md) |
+| Documentación interactiva pública | Pendiente del despliegue             |
+| Colección Postman                 | Pendiente, con la API funcionando    |
 
-## Repos de la plataforma
+## Flujo de compra
 
-| Repo | Contenido |
-|---|---|
-| [`store-platform`](https://github.com/payment-bank-test/store-platform) | Checkout con tarjeta para una tienda de café: documentación, decisiones y guía de evaluación |
-| [`contracts`](https://github.com/payment-bank-test/contracts) | Contrato OpenAPI, catálogo de errores y colección Postman |
-| [`api`](https://github.com/payment-bank-test/api) | API NestJS con arquitectura hexagonal sobre Lambda y DynamoDB |
-| [`web`](https://github.com/payment-bank-test/web) | SPA en React y Redux para el checkout, pensada primero para móvil |
-| [`infra`](https://github.com/payment-bank-test/infra) | Infraestructura como código (Terraform) en AWS |
+```mermaid
+sequenceDiagram
+  participant W as Web
+  participant P as Pasarela
+  participant A as API
+  W->>A: GET /products
+  W->>P: tokeniza la tarjeta
+  W->>A: POST /transactions
+  A-->>W: PENDING + número
+  W->>A: POST /transactions/{id}/payment
+  A->>P: cobro (una sola vez)
+  A-->>W: 202
+  W->>A: GET /transactions/{id} hasta estado final
+```
+
+## Uso local
+
+Requisitos: Node 22+ y pnpm 11.
+
+```sh
+pnpm install
+pnpm build   # dist/openapi.json, dist/openapi.d.ts (tipos) y el visor en dist/index.html
+pnpm mock    # servidor de ejemplo en http://localhost:4010 que valida contra el contrato
+```
+
+## Calidad
+
+| Comando         | Qué hace                                                 |
+| --------------- | -------------------------------------------------------- |
+| `pnpm check`    | Formato, lint del contrato, catálogo de errores y build  |
+| `pnpm security` | gitleaks, osv-scanner, semgrep y trivy (necesita Docker) |
+
+Reglas que aplica el lint: toda mutación declara `Idempotency-Key`, todo error es `problem+json`, campos en
+`snake_case`, `operationId` en `camelCase` y rutas en minúsculas.
