@@ -6,7 +6,8 @@ indica si repetir la misma petición más tarde puede funcionar. `type` es `urn:
 | `code`                    | HTTP | `retryable` | Cuándo ocurre                                         | Qué hace el cliente                 |
 | ------------------------- | ---- | ----------- | ----------------------------------------------------- | ----------------------------------- |
 | `INVALID_REQUEST`         | 400  | no          | JSON mal formado, falta una cabecera o un id inválido | Corregir la petición                |
-| `NOT_FOUND`               | 404  | no          | El recurso no existe                                  | Revisar el identificador            |
+| `UNAUTHORIZED`            | 401  | no          | Falta la cabecera `X-Transaction-Token`               | Enviar el token de la compra        |
+| `NOT_FOUND`               | 404  | no          | El recurso no existe o el token no es suyo            | Revisar el identificador            |
 | `OUT_OF_STOCK`            | 409  | no          | No quedan unidades al intentar pagar                  | Volver al producto                  |
 | `PAYMENT_ALREADY_STARTED` | 409  | no          | El cobro de esa transacción ya se envió               | Consultar la transacción            |
 | `IDEMPOTENCY_KEY_REUSED`  | 409  | no          | Misma `Idempotency-Key` con un cuerpo distinto        | Generar una clave nueva             |

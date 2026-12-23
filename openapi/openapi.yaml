@@ -15,6 +15,8 @@ info:
     - Errores: `application/problem+json` (RFC 9457) con un `code` estable.
     - Toda mutación exige `Idempotency-Key`.
     - Dinero en centavos de COP, siempre enteros. El importe lo calcula el servidor.
+    - Sin inicio de sesión: cada compra entrega un `access_token`. Se exige en `X-Transaction-Token` para verla,
+      pagarla y consultar su cliente y su entrega. Un token ajeno responde `404`, igual que un id inexistente.
     - El número y el CVC de la tarjeta nunca llegan a esta API.
   contact:
     name: Equipo de desarrollo
@@ -57,3 +59,10 @@ paths:
     $ref: ./paths/delivery.yaml
   /health:
     $ref: ./paths/health.yaml
+components:
+  securitySchemes:
+    transactionToken:
+      type: apiKey
+      in: header
+      name: X-Transaction-Token
+      description: Clave de una compra, entregada al crearla.
