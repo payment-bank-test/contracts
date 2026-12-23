@@ -1,0 +1,137 @@
+BadRequest:
+  description: La petición está mal formada.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:invalid-request',
+          title: Petición inválida,
+          status: 400,
+          code: INVALID_REQUEST,
+          retryable: false,
+          request_id: req_8f3a1c,
+        }
+NotFound:
+  description: El recurso no existe.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:not-found',
+          title: No encontrado,
+          status: 404,
+          code: NOT_FOUND,
+          retryable: false,
+          request_id: req_8f3a1c,
+        }
+Conflict:
+  description: Conflicto con el estado actual.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      examples:
+        sin_stock:
+          value:
+            {
+              type: 'urn:problem:out-of-stock',
+              title: Conflicto,
+              status: 409,
+              code: OUT_OF_STOCK,
+              retryable: false,
+              request_id: req_8f3a1c,
+            }
+        pago_ya_enviado:
+          value:
+            {
+              type: 'urn:problem:payment-already-started',
+              title: Conflicto,
+              status: 409,
+              code: PAYMENT_ALREADY_STARTED,
+              retryable: false,
+              request_id: req_8f3a1c,
+            }
+        clave_reutilizada:
+          value:
+            {
+              type: 'urn:problem:idempotency-key-reused',
+              title: Conflicto,
+              status: 409,
+              code: IDEMPOTENCY_KEY_REUSED,
+              retryable: false,
+              request_id: req_8f3a1c,
+            }
+        clave_en_curso:
+          value:
+            {
+              type: 'urn:problem:idempotency-in-progress',
+              title: Conflicto,
+              status: 409,
+              code: IDEMPOTENCY_IN_PROGRESS,
+              retryable: true,
+              request_id: req_8f3a1c,
+            }
+PayloadTooLarge:
+  description: El cuerpo supera el tamaño máximo.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:payload-too-large',
+          title: Cuerpo demasiado grande,
+          status: 413,
+          code: PAYLOAD_TOO_LARGE,
+          retryable: false,
+          request_id: req_8f3a1c,
+        }
+Unprocessable:
+  description: El cuerpo incumple las reglas.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:validation-failed',
+          title: Datos inválidos,
+          status: 422,
+          code: VALIDATION_FAILED,
+          retryable: false,
+          request_id: req_8f3a1c,
+        }
+TooManyRequests:
+  description: Se superó el límite de peticiones.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:rate-limited',
+          title: Demasiadas peticiones,
+          status: 429,
+          code: RATE_LIMITED,
+          retryable: true,
+          request_id: req_8f3a1c,
+        }
+InternalError:
+  description: Fallo inesperado.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:internal-error',
+          title: Error interno,
+          status: 500,
+          code: INTERNAL_ERROR,
+          retryable: false,
+          request_id: req_8f3a1c,
+        }

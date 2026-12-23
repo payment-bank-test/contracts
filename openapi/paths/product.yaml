@@ -1,0 +1,23 @@
+get:
+  tags: [Productos]
+  operationId: getProduct
+  summary: 'Consulta un producto'
+  description: 'Detalle de un producto.'
+  parameters:
+    - { $ref: ../components/parameters.yaml#/ProductId }
+  responses:
+    '200':
+      description: Producto.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data: { $ref: ../components/schemas.yaml#/Product }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '404': { $ref: ../components/responses.yaml#/NotFound }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }

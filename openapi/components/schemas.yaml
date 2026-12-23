@@ -1,0 +1,183 @@
+Meta:
+  type: object
+  additionalProperties: false
+  required: [request_id]
+  properties:
+    request_id: { type: string, example: req_8f3a1c }
+Cents:
+  type: integer
+  minimum: 0
+  description: Importe en centavos de COP.
+  example: 4200000
+Product:
+  type: object
+  additionalProperties: false
+  required: [id, name, description, image_url, price_in_cents, currency, available_units, checkout]
+  properties:
+    id: { type: string, format: uuid }
+    name: { type: string, example: Café de Nariño 340 g }
+    description: { type: string, example: Tueste medio, notas de panela y cítricos. }
+    image_url: { type: string, example: /images/narino.avif }
+    price_in_cents:
+      $ref: '#/Cents'
+    currency: { type: string, enum: [COP] }
+    available_units: { type: integer, minimum: 0, example: 8 }
+    checkout:
+      $ref: '#/Amounts'
+Amounts:
+  type: object
+  additionalProperties: false
+  required: [product_in_cents, base_fee_in_cents, delivery_fee_in_cents, total_in_cents]
+  properties:
+    product_in_cents:
+      $ref: '#/Cents'
+    base_fee_in_cents:
+      $ref: '#/Cents'
+    delivery_fee_in_cents:
+      $ref: '#/Cents'
+    total_in_cents:
+      $ref: '#/Cents'
+Stock:
+  type: object
+  additionalProperties: false
+  required: [product_id, available_units, reserved_units]
+  properties:
+    product_id: { type: string, format: uuid }
+    available_units: { type: integer, minimum: 0, example: 8 }
+    reserved_units: { type: integer, minimum: 0, example: 1 }
+CustomerInput:
+  type: object
+  additionalProperties: false
+  required: [full_name, email, phone]
+  properties:
+    full_name: { type: string, minLength: 3, maxLength: 80, example: Ana María Rojas }
+    email: { type: string, format: email, maxLength: 120, example: ana@example.com }
+    phone:
+      type: string
+      pattern: '^3[0-9]{9}$'
+      description: Celular colombiano de 10 dígitos.
+      example: '3001234567'
+DeliveryInput:
+  type: object
+  additionalProperties: false
+  required: [address_line, city, region]
+  properties:
+    address_line:
+      { type: string, minLength: 5, maxLength: 120, example: 'Calle 45 # 12-30 apto 501' }
+    city: { type: string, minLength: 2, maxLength: 60, example: Bogotá }
+    region: { type: string, minLength: 2, maxLength: 60, example: Cundinamarca }
+    notes: { type: string, maxLength: 200, example: Portería 24 horas }
+TransactionInput:
+  type: object
+  additionalProperties: false
+  required: [product_id, customer, delivery]
+  properties:
+    product_id: { type: string, format: uuid }
+    customer:
+      $ref: '#/CustomerInput'
+    delivery:
+      $ref: '#/DeliveryInput'
+PaymentInput:
+  type: object
+  additionalProperties: false
+  required: [card_token, acceptance_token, personal_data_token, installments]
+  properties:
+    card_token:
+      type: string
+      minLength: 10
+      maxLength: 200
+      description: Token de tarjeta entregado por la pasarela al navegador.
+      example: tok_test_0000_ejemplo
+    acceptance_token:
+      type: string
+      maxLength: 2000
+      description: Aceptación de la política de privacidad. De un solo uso.
+      example: token-de-aceptacion
+    personal_data_token:
+      type: string
+      maxLength: 2000
+      description: Autorización de tratamiento de datos personales. De un solo uso.
+      example: token-de-datos
+    installments: { type: integer, minimum: 1, maximum: 36, example: 1 }
+TransactionStatus:
+  type: string
+  enum: [PENDING, APPROVED, DECLINED, ERROR, VOIDED]
+  description: Todos salvo `PENDING` son finales.
+Transaction:
+  type: object
+  additionalProperties: false
+  required:
+    [
+      id,
+      number,
+      status,
+      product_id,
+      customer_id,
+      delivery_id,
+      amounts,
+      currency,
+      payment_submitted,
+      created_at,
+      updated_at,
+    ]
+  properties:
+    id: { type: string, format: uuid }
+    number:
+      type: string
+      description: Número legible de la transacción.
+      example: TX-7K4P9Q2M
+    status:
+      $ref: '#/TransactionStatus'
+    status_message: { type: string, nullable: true, example: null }
+    product_id: { type: string, format: uuid }
+    customer_id: { type: string, format: uuid }
+    delivery_id: { type: string, format: uuid }
+    amounts:
+      $ref: '#/Amounts'
+    currency: { type: string, enum: [COP] }
+    payment_submitted:
+      type: boolean
+      description: '`true` cuando el cobro ya se envió; no se puede volver a pagar.'
+    created_at: { type: string, format: date-time }
+    updated_at: { type: string, format: date-time }
+Customer:
+  type: object
+  additionalProperties: false
+  required: [id, full_name, email_masked, phone_masked]
+  properties:
+    id: { type: string, format: uuid }
+    full_name: { type: string, example: Ana María Rojas }
+    email_masked: { type: string, example: a***@example.com }
+    phone_masked: { type: string, example: '******4567' }
+Delivery:
+  type: object
+  additionalProperties: false
+  required: [id, transaction_id, status, city, region]
+  properties:
+    id: { type: string, format: uuid }
+    transaction_id: { type: string, format: uuid }
+    product_id:
+      { type: string, format: uuid, nullable: true, description: Asignado al aprobarse el pago. }
+    status: { type: string, enum: [AWAITING_PAYMENT, ASSIGNED, CANCELLED] }
+    city: { type: string, example: Bogotá }
+    region: { type: string, example: Cundinamarca }
+Problem:
+  type: object
+  required: [type, title, status, code, retryable, request_id]
+  properties:
+    type: { type: string, example: 'urn:problem:validation-failed' }
+    title: { type: string, example: Datos inválidos }
+    status: { type: integer, example: 422 }
+    detail: { type: string }
+    code: { type: string, example: VALIDATION_FAILED }
+    retryable: { type: boolean }
+    request_id: { type: string, example: req_8f3a1c }
+    errors:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [field, message]
+        properties:
+          field: { type: string, example: customer.phone }
+          message: { type: string, example: Debe ser un celular de 10 dígitos. }

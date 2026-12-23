@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: Tienda de café — API de checkout
+  version: 1.0.0
+  description: |
+    Compra de un producto con tarjeta en un ambiente de pruebas.
+
+    **Flujo.** `GET /products` → el navegador tokeniza la tarjeta directamente con la pasarela →
+    `POST /transactions` (queda `PENDING`) → `POST /transactions/{id}/payment` →
+    `GET /transactions/{id}` hasta un estado final.
+
+    **Convenciones**
+
+    - Éxito: `{ "data": …, "meta": { "request_id": … } }`.
+    - Errores: `application/problem+json` (RFC 9457) con un `code` estable.
+    - Toda mutación exige `Idempotency-Key`.
+    - Dinero en centavos de COP, siempre enteros. El importe lo calcula el servidor.
+    - El número y el CVC de la tarjeta nunca llegan a esta API.
+  contact:
+    name: Equipo de desarrollo
+  license:
+    name: UNLICENSED
+servers:
+  - url: http://localhost:3000/v1
+    description: API local
+  - url: http://localhost:4010
+    description: Mock local (Prism), sin el prefijo /v1
+tags:
+  - name: Productos
+    description: Catálogo de la tienda.
+  - name: Stock
+    description: Unidades disponibles y reservadas.
+  - name: Transacciones
+    description: Creación, pago y estado de una compra.
+  - name: Clientes
+    description: Datos del comprador, enmascarados.
+  - name: Entregas
+    description: Envío de lo comprado.
+  - name: Salud
+    description: Sonda de disponibilidad.
+paths:
+  /products:
+    $ref: ./paths/products.yaml
+  /products/{product_id}:
+    $ref: ./paths/product.yaml
+  /stock/{product_id}:
+    $ref: ./paths/stock.yaml
+  /transactions:
+    $ref: ./paths/transactions.yaml
+  /transactions/{transaction_id}:
+    $ref: ./paths/transaction.yaml
+  /transactions/{transaction_id}/payment:
+    $ref: ./paths/payment.yaml
+  /customers/{customer_id}:
+    $ref: ./paths/customer.yaml
+  /deliveries/{delivery_id}:
+    $ref: ./paths/delivery.yaml
+  /health:
+    $ref: ./paths/health.yaml

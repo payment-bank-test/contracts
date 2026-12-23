@@ -1,0 +1,23 @@
+get:
+  tags: [Stock]
+  operationId: getStock
+  summary: 'Consulta el stock'
+  description: 'Unidades disponibles y reservadas por pagos en curso.'
+  parameters:
+    - { $ref: ../components/parameters.yaml#/ProductId }
+  responses:
+    '200':
+      description: Stock.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data: { $ref: ../components/schemas.yaml#/Stock }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '404': { $ref: ../components/responses.yaml#/NotFound }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }

@@ -1,0 +1,26 @@
+IdempotencyKey:
+  name: Idempotency-Key
+  in: header
+  required: true
+  description: Clave única por intención. Repetirla con el mismo cuerpo devuelve el mismo resultado.
+  schema: { type: string, minLength: 8, maxLength: 100, pattern: '^[A-Za-z0-9_-]+$' }
+ProductId:
+  name: product_id
+  in: path
+  required: true
+  schema: { type: string, format: uuid }
+TransactionId:
+  name: transaction_id
+  in: path
+  required: true
+  schema: { type: string, format: uuid }
+CustomerId:
+  name: customer_id
+  in: path
+  required: true
+  schema: { type: string, format: uuid }
+DeliveryId:
+  name: delivery_id
+  in: path
+  required: true
+  schema: { type: string, format: uuid }

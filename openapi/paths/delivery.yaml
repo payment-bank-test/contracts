@@ -1,0 +1,23 @@
+get:
+  tags: [Entregas]
+  operationId: getDelivery
+  summary: 'Consulta una entrega'
+  description: 'Estado del envío y producto asignado.'
+  parameters:
+    - { $ref: ../components/parameters.yaml#/DeliveryId }
+  responses:
+    '200':
+      description: Entrega.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data: { $ref: ../components/schemas.yaml#/Delivery }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '404': { $ref: ../components/responses.yaml#/NotFound }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }

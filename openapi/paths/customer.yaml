@@ -1,0 +1,23 @@
+get:
+  tags: [Clientes]
+  operationId: getCustomer
+  summary: 'Consulta un cliente'
+  description: 'Datos de contacto enmascarados.'
+  parameters:
+    - { $ref: ../components/parameters.yaml#/CustomerId }
+  responses:
+    '200':
+      description: Cliente.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data: { $ref: ../components/schemas.yaml#/Customer }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '404': { $ref: ../components/responses.yaml#/NotFound }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }

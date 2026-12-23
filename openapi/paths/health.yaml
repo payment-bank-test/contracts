@@ -1,0 +1,25 @@
+get:
+  tags: [Salud]
+  operationId: getHealth
+  summary: 'Sonda de disponibilidad'
+  description: 'Responde si el servicio está en pie.'
+  responses:
+    '200':
+      description: En pie.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data:
+                {
+                  type: object,
+                  additionalProperties: false,
+                  required: [status],
+                  properties: { status: { type: string, enum: [ok] } },
+                }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }
