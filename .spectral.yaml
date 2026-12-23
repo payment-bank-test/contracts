@@ -1,0 +1,67 @@
+# Reglas del contrato HTTP: las de OpenAPI más las convenciones de la plataforma.
+extends: [spectral:oas]
+rules:
+  operation-tag-defined: error
+
+  mutations-require-idempotency-key:
+    description: Toda mutación debe declarar el header Idempotency-Key.
+    severity: error
+    given: $.paths[*][post,put,patch,delete]
+    then:
+      field: parameters
+      function: schema
+      functionOptions:
+        schema:
+          type: array
+          contains:
+            type: object
+            required: [name, in]
+            properties:
+              name:
+                const: Idempotency-Key
+              in:
+                const: header
+
+  error-responses-use-problem-json:
+    description: Las respuestas 4xx y 5xx deben ser application/problem+json (RFC 9457).
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^[45]/))]
+    then:
+      - field: content
+        function: truthy
+      - field: content
+        function: schema
+        functionOptions:
+          schema:
+            type: object
+            required: [application/problem+json]
+            properties:
+              application/problem+json: {}
+            additionalProperties: false
+
+  properties-snake-case:
+    description: Los campos de los esquemas van en snake_case.
+    severity: error
+    given: $..properties[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: ^[a-z][a-z0-9_]*$
+
+  operation-id-camel-case:
+    description: operationId en camelCase.
+    severity: error
+    given: $.paths[*][*].operationId
+    then:
+      function: pattern
+      functionOptions:
+        match: ^[a-z][A-Za-z0-9]*$
+
+  paths-kebab-case:
+    description: Las rutas usan minúsculas y guiones; los parámetros van en snake_case.
+    severity: error
+    given: $.paths[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: ^(/[a-z0-9-]+|/\{[a-z_]+\})+$
