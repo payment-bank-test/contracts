@@ -1,0 +1,19 @@
+get:
+  tags: [Productos]
+  operationId: listProducts
+  summary: 'Lista los productos'
+  description: 'Catálogo con unidades disponibles e importes del checkout.'
+  responses:
+    '200':
+      description: Productos.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data: { type: array, items: { $ref: ../components/schemas.yaml#/Product } }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }

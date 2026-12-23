@@ -1,0 +1,23 @@
+get:
+  tags: [Transacciones]
+  operationId: getTransaction
+  summary: 'Consulta una transacción'
+  description: 'Si el cobro está enviado y sigue pendiente, lo concilia con la pasarela antes de responder.'
+  parameters:
+    - { $ref: ../components/parameters.yaml#/TransactionId }
+  responses:
+    '200':
+      description: Transacción.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [data, meta]
+            properties:
+              data: { $ref: ../components/schemas.yaml#/Transaction }
+              meta: { $ref: ../components/schemas.yaml#/Meta }
+    '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '404': { $ref: ../components/responses.yaml#/NotFound }
+    '429': { $ref: ../components/responses.yaml#/TooManyRequests }
+    '500': { $ref: ../components/responses.yaml#/InternalError }
