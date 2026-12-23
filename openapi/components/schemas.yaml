@@ -140,6 +140,18 @@ Transaction:
       description: '`true` cuando el cobro ya se envió; no se puede volver a pagar.'
     created_at: { type: string, format: date-time }
     updated_at: { type: string, format: date-time }
+CreatedTransaction:
+  type: object
+  additionalProperties: false
+  required: [transaction, access_token]
+  properties:
+    transaction:
+      $ref: '#/Transaction'
+    access_token:
+      type: string
+      minLength: 32
+      description: Clave de esta compra. Va en la cabecera X-Transaction-Token; nunca en la URL.
+      example: token-de-ejemplo-de-una-compra-000000
 Customer:
   type: object
   additionalProperties: false

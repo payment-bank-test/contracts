@@ -2,7 +2,7 @@ post:
   tags: [Transacciones]
   operationId: createTransaction
   summary: 'Crea una transacción pendiente'
-  description: 'Registra cliente y entrega y crea la transacción en PENDING con su número. No reserva stock todavía.'
+  description: 'Registra cliente y entrega y crea la transacción en PENDING con su número. No reserva stock todavía. Devuelve el `access_token` de la compra: repetir la petición con la misma clave devuelve el mismo.'
   parameters:
     - { $ref: ../components/parameters.yaml#/IdempotencyKey }
   requestBody:
@@ -20,7 +20,7 @@ post:
             additionalProperties: false
             required: [data, meta]
             properties:
-              data: { $ref: ../components/schemas.yaml#/Transaction }
+              data: { $ref: ../components/schemas.yaml#/CreatedTransaction }
               meta: { $ref: ../components/schemas.yaml#/Meta }
     '400': { $ref: ../components/responses.yaml#/BadRequest }
     '404': { $ref: ../components/responses.yaml#/NotFound }

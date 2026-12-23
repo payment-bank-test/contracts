@@ -3,6 +3,8 @@ get:
   operationId: getDelivery
   summary: 'Consulta una entrega'
   description: 'Estado del envío y producto asignado.'
+  security:
+    - transactionToken: []
   parameters:
     - { $ref: ../components/parameters.yaml#/DeliveryId }
   responses:
@@ -18,6 +20,7 @@ get:
               data: { $ref: ../components/schemas.yaml#/Delivery }
               meta: { $ref: ../components/schemas.yaml#/Meta }
     '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '401': { $ref: ../components/responses.yaml#/Unauthorized }
     '404': { $ref: ../components/responses.yaml#/NotFound }
     '429': { $ref: ../components/responses.yaml#/TooManyRequests }
     '500': { $ref: ../components/responses.yaml#/InternalError }

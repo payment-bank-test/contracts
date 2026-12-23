@@ -13,8 +13,23 @@ BadRequest:
           retryable: false,
           request_id: req_8f3a1c,
         }
+Unauthorized:
+  description: Falta la cabecera X-Transaction-Token.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas.yaml#/Problem
+      example:
+        {
+          type: 'urn:problem:unauthorized',
+          title: No autorizado,
+          status: 401,
+          code: UNAUTHORIZED,
+          retryable: false,
+          request_id: req_8f3a1c,
+        }
 NotFound:
-  description: El recurso no existe.
+  description: El recurso no existe, o el token no corresponde a él.
   content:
     application/problem+json:
       schema:

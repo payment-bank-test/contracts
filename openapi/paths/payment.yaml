@@ -3,6 +3,8 @@ post:
   operationId: payTransaction
   summary: 'Paga una transacción pendiente'
   description: 'Reserva una unidad y envía el cobro una sola vez. Repetir con la misma clave devuelve el estado actual; con otra clave responde PAYMENT_ALREADY_STARTED. Si la pasarela no contesta, queda PENDING y se concilia, sin reenviar.'
+  security:
+    - transactionToken: []
   parameters:
     - { $ref: ../components/parameters.yaml#/TransactionId }
     - { $ref: ../components/parameters.yaml#/IdempotencyKey }
@@ -24,6 +26,7 @@ post:
               data: { $ref: ../components/schemas.yaml#/Transaction }
               meta: { $ref: ../components/schemas.yaml#/Meta }
     '400': { $ref: ../components/responses.yaml#/BadRequest }
+    '401': { $ref: ../components/responses.yaml#/Unauthorized }
     '404': { $ref: ../components/responses.yaml#/NotFound }
     '409': { $ref: ../components/responses.yaml#/Conflict }
     '413': { $ref: ../components/responses.yaml#/PayloadTooLarge }
