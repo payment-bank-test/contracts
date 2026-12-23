@@ -5,33 +5,37 @@
   "type": "module",
   "packageManager": "pnpm@11.24.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "lint:openapi": "spectral lint openapi/openapi.yaml --ruleset .spectral.yaml --fail-severity=warn",
-    "check:errors": "node scripts/check-error-catalog.mjs",
+    "check:errors": "node scripts/check-error-catalog.ts",
     "lint": "pnpm lint:openapi && pnpm check:errors",
     "bundle": "redocly bundle openapi/openapi.yaml -o dist/openapi.json",
     "types": "openapi-typescript dist/openapi.json -o dist/openapi.d.ts",
-    "docs:build": "node scripts/build-docs.mjs",
+    "docs:build": "node scripts/build-docs.ts",
     "build": "pnpm bundle && pnpm types && pnpm docs:build",
     "mock": "prism mock dist/openapi.json -p 4010 -h 127.0.0.1",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm build",
+    "check": "sh scripts/check-typescript.sh && pnpm format:check && pnpm typecheck && pnpm lint && pnpm build",
     "security": "sh scripts/security.sh",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/types": "^21.3.0",
     "@redocly/cli": "^2.0.0",
     "@scalar/api-reference": "^1.0.0",
     "@stoplight/prism-cli": "^5.0.0",
     "@stoplight/spectral-cli": "^6.0.0",
+    "@types/node": "^24.19.5",
     "husky": "^9.0.0",
     "lint-staged": "^17.6.0",
     "openapi-typescript": "^7.0.0",
-    "prettier": "^3.0.0"
+    "prettier": "^3.0.0",
+    "typescript": "6.0.3"
   }
 }
