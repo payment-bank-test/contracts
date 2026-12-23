@@ -27,10 +27,11 @@ fi
 run "osv-scanner" docker run --rm -v "$SRC:/src:ro" ghcr.io/google/osv-scanner@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612 scan source -r /src
 # Análisis estático de seguridad y de configuración de CI/Dependabot.
 # Se le entrega una copia de los archivos versionados (como en CI): recorrer node_modules tarda más de 10 minutos.
-STAGE="$(mktemp -d)"
+STAGE="$(mktemp -d)" || { echo "SEGURIDAD: no se pudo crear la copia para semgrep."; exit 1; }
 trap 'rm -rf "$STAGE"' EXIT
 command -v cygpath >/dev/null && STAGE="$(cygpath -m "$STAGE")"
-git checkout-index -a --prefix="$STAGE/"
+git checkout-index -a --prefix="$STAGE/" && [ -n "$(ls -A "$STAGE")" ] ||
+  { echo "SEGURIDAD: la copia para semgrep falló o está vacía."; exit 1; }
 run "semgrep" docker run --rm -v "$STAGE:/src:ro" semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 semgrep scan --config auto --error --quiet /src
 # Configuración de contenedores e infraestructura: solo aporta algo si hay Dockerfile o Terraform
 # (las dependencias ya las cubre osv-scanner). Su base de datos pesa ~130 MB: en conexiones lentas,
