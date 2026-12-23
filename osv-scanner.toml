@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "GHSA-qxc2-j82w-r537"
+ignoreUntil = 2027-03-31
+reason = "@faker-js/faker 5 llega solo por el servidor de ejemplo (Prism), que no se despliega y genera datos a partir de este mismo contrato. Subirlo exige una versión mayor que Prism no admite."
