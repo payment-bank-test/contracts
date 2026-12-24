@@ -80,14 +80,10 @@ TransactionInput:
 PaymentInput:
   type: object
   additionalProperties: false
-  required: [card_token, acceptance_token, personal_data_token, installments]
+  required: [payment_method, acceptance_token, personal_data_token]
   properties:
-    card_token:
-      type: string
-      minLength: 10
-      maxLength: 200
-      description: Token de tarjeta entregado por la pasarela al navegador.
-      example: tok_test_0000_ejemplo
+    payment_method:
+      $ref: '#/PaymentMethod'
     acceptance_token:
       type: string
       maxLength: 2000
@@ -98,6 +94,26 @@ PaymentInput:
       maxLength: 2000
       description: Autorización de tratamiento de datos personales. De un solo uso.
       example: token-de-datos
+PaymentMethod:
+  description: Cómo se paga. `type` decide qué campos se exigen; un método nuevo añade una variante.
+  oneOf:
+    - $ref: '#/CardPaymentMethod'
+  discriminator:
+    propertyName: type
+    mapping:
+      CARD: '#/CardPaymentMethod'
+CardPaymentMethod:
+  type: object
+  additionalProperties: false
+  required: [type, card_token, installments]
+  properties:
+    type: { type: string, enum: [CARD] }
+    card_token:
+      type: string
+      minLength: 10
+      maxLength: 200
+      description: Token de tarjeta entregado por la pasarela al navegador.
+      example: tok_test_0000_ejemplo
     installments: { type: integer, minimum: 1, maximum: 36, example: 1 }
 TransactionStatus:
   type: string
