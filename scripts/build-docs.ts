@@ -24,7 +24,7 @@ writeFileSync(
     <title>API — Tienda de café</title>
   </head>
   <body>
-    <script id="api-reference" data-url="./openapi.json"></script>
+    <script id="api-reference" data-url="./openapi.json" data-configuration='{"withDefaultFonts":false}'></script>
     <script src="./scalar/standalone.js"></script>
   </body>
 </html>

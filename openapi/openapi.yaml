@@ -23,6 +23,8 @@ info:
   license:
     name: UNLICENSED
 servers:
+  - url: https://d1yuvdrewdegqi.cloudfront.net/v1
+    description: API desplegada
   - url: http://localhost:3000/v1
     description: API local
   - url: http://localhost:4010
