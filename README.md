@@ -47,6 +47,11 @@ pnpm mock    # servidor de ejemplo en http://localhost:4010 que valida contra el
 Reglas que aplica el lint: toda mutación declara `Idempotency-Key`, todo error es `problem+json`, campos en
 `snake_case`, `operationId` en `camelCase` y rutas en minúsculas.
 
+## Publicado
+
+- Documentación: <https://d39bz24p8ynysa.cloudfront.net>
+- API: <https://d1yuvdrewdegqi.cloudfront.net/v1>
+
 ## Decisiones
 
 Las decisiones de arquitectura, incluidas [contrato primero](https://github.com/payment-bank-test/store-platform/blob/main/docs/adr/0004-contrato-primero.md)
