@@ -1,0 +1,333 @@
+{
+  "info": {
+    "name": "Tienda de café — API de checkout",
+    "description": "Ejecutar en orden. Para comprar hay que llenar payment_api_url y payment_public_key con los valores de prueba de la pasarela.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "api_url",
+      "value": "https://d1yuvdrewdegqi.cloudfront.net/v1"
+    },
+    {
+      "key": "payment_api_url",
+      "value": ""
+    },
+    {
+      "key": "payment_public_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Catálogo",
+      "item": [
+        {
+          "name": "Salud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api_url}}/health"
+          }
+        },
+        {
+          "name": "Productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const product = pm.response.json().data.find((p) => p.available_units > 0);",
+                  "pm.test('hay unidades', () => pm.expect(product).to.exist);",
+                  "pm.collectionVariables.set('product_id', product.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api_url}}/products"
+          }
+        },
+        {
+          "name": "Un producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api_url}}/products/{{product_id}}"
+          }
+        },
+        {
+          "name": "Stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api_url}}/stock/{{product_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Compra",
+      "item": [
+        {
+          "name": "Crear la compra",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('create_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('transaction_id', pm.response.json().data.transaction.id);",
+                  "pm.collectionVariables.set('customer_id', pm.response.json().data.transaction.customer_id);",
+                  "pm.collectionVariables.set('delivery_id', pm.response.json().data.transaction.delivery_id);",
+                  "pm.collectionVariables.set('access_token', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{create_key}}"
+              }
+            ],
+            "url": "{{api_url}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"customer\": {\n    \"full_name\": \"Ana María Rojas\",\n    \"email\": \"ana@example.com\",\n    \"phone\": \"3001234567\"\n  },\n  \"delivery\": {\n    \"address_line\": \"Calle 45 # 12-30\",\n    \"city\": \"Pasto\",\n    \"region\": \"Nariño\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Pasarela: tokenizar tarjeta de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('card_token', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "authorization",
+                "value": "Bearer {{payment_public_key}}"
+              }
+            ],
+            "url": "{{payment_api_url}}/tokens/cards",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"4242424242424242\",\n  \"exp_month\": \"12\",\n  \"exp_year\": \"34\",\n  \"cvc\": \"123\",\n  \"card_holder\": \"ANA ROJAS\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Pasarela: documentos de aceptación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('acceptance_token', pm.response.json().data.presigned_acceptance.acceptance_token);",
+                  "pm.collectionVariables.set('personal_data_token', pm.response.json().data.presigned_personal_data_auth.acceptance_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{payment_api_url}}/merchants/{{payment_public_key}}"
+          }
+        },
+        {
+          "name": "Pagar",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('payment_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Transaction-Token",
+                "value": "{{access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{payment_key}}"
+              }
+            ],
+            "url": "{{api_url}}/transactions/{{transaction_id}}/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_method\": {\n    \"type\": \"CARD\",\n    \"card_token\": \"{{card_token}}\",\n    \"installments\": 1\n  },\n  \"acceptance_token\": \"{{acceptance_token}}\",\n  \"personal_data_token\": \"{{personal_data_token}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Estado de la compra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Transaction-Token",
+                "value": "{{access_token}}"
+              }
+            ],
+            "url": "{{api_url}}/transactions/{{transaction_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Comprador y entrega",
+      "item": [
+        {
+          "name": "Cliente (datos enmascarados)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Transaction-Token",
+                "value": "{{access_token}}"
+              }
+            ],
+            "url": "{{api_url}}/customers/{{customer_id}}"
+          }
+        },
+        {
+          "name": "Entrega",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Transaction-Token",
+                "value": "{{access_token}}"
+              }
+            ],
+            "url": "{{api_url}}/deliveries/{{delivery_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}

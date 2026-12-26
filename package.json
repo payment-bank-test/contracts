@@ -18,10 +18,11 @@
     "mock": "prism mock dist/openapi.json -p 4010 -h 127.0.0.1",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "sh scripts/check-typescript.sh && pnpm format:check && pnpm typecheck && pnpm lint && pnpm build",
+    "check": "sh scripts/check-typescript.sh && pnpm format:check && pnpm typecheck && pnpm lint && pnpm build && node scripts/build-postman.ts --check",
     "security": "sh scripts/security.sh",
     "prepare": "husky || true",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postman": "node scripts/build-postman.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
