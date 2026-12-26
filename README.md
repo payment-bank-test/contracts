@@ -3,12 +3,12 @@
 Contrato HTTP de la tienda, escrito **antes** que el código. La API y la web se construyen contra estos archivos: un
 cambio de la API empieza aquí.
 
-| Qué                               | Dónde                                |
-| --------------------------------- | ------------------------------------ |
-| Especificación OpenAPI 3.0.3      | [`openapi/`](openapi)                |
-| Catálogo de errores               | [`docs/errores.md`](docs/errores.md) |
-| Documentación interactiva pública | Pendiente del despliegue             |
-| Colección Postman                 | Pendiente, con la API funcionando    |
+| Qué                               | Dónde                                                |
+| --------------------------------- | ---------------------------------------------------- |
+| Especificación OpenAPI 3.0.3      | [`openapi/`](openapi)                                |
+| Catálogo de errores               | [`docs/errores.md`](docs/errores.md)                 |
+| Documentación interactiva pública | <https://d39bz24p8ynysa.cloudfront.net>              |
+| Colección Postman                 | [`postman/collection.json`](postman/collection.json) |
 
 ## Flujo de compra
 
@@ -57,3 +57,9 @@ Reglas que aplica el lint: toda mutación declara `Idempotency-Key`, todo error 
 Las decisiones de arquitectura, incluidas [contrato primero](https://github.com/payment-bank-test/store-platform/blob/main/docs/adr/0004-contrato-primero.md)
 y [todo en TypeScript](https://github.com/payment-bank-test/store-platform/blob/main/docs/adr/0006-todo-en-typescript.md),
 están en [`store-platform`](https://github.com/payment-bank-test/store-platform/tree/main/docs/adr).
+
+## Postman
+
+Importar la colección, llenar las variables `payment_api_url` y `payment_public_key` con los valores de prueba de la
+pasarela y ejecutarla en orden. Cada paso guarda lo que necesita el siguiente. `pnpm postman` la regenera y CI falla si
+queda atrás del contrato.
