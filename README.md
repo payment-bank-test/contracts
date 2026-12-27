@@ -60,6 +60,18 @@ están en [`store-platform`](https://github.com/payment-bank-test/store-platform
 
 ## Postman
 
-Importar la colección, llenar las variables `payment_api_url` y `payment_public_key` con los valores de prueba de la
-pasarela y ejecutarla en orden. Cada paso guarda lo que necesita el siguiente. `pnpm postman` la regenera y CI falla si
-queda atrás del contrato.
+1. En Postman, pulsa **Import** (`Ctrl + O`) y pega esta dirección:
+
+   ```
+   https://raw.githubusercontent.com/payment-bank-test/contracts/main/postman/collection.json
+   ```
+
+   No abras la carpeta del repo con «Open Folder»: ese modo local no admite colecciones en JSON.
+
+2. **1. Catálogo** funciona sin configurar nada: ya apunta a la API desplegada.
+3. Para **2. Compra**, llena en la pestaña _Variables_ de la colección `payment_api_url` y `payment_public_key` con los
+   valores de prueba de la pasarela, y guarda.
+4. Ejecuta las peticiones en orden (o **Run collection**): cada una guarda lo que necesita la siguiente. La compra es real
+   en el ambiente de pruebas y descuenta una unidad.
+
+La colección se genera desde el contrato con `pnpm postman`; CI falla si queda desactualizada.
